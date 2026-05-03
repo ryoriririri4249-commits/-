@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="今日の食堂">
+  <meta name="theme-color" content="#064e3b">
+  <title>今日の食堂</title>
+  <style>
+    :root{--bg:#f6f8fb;--card:#fff;--ink:#111827;--muted:#6b7280;--green:#064e3b;--green2:#16a34a;--line:#e5e7eb;--soft:#f0fdf4;--warn:#fff7ed;--warnText:#9a3412}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;background:linear-gradient(180deg,#e8fff1,#f6f8fb 42%);color:var(--ink);min-height:100vh}
+    .wrap{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+    .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .title{font-weight:900;font-size:22px;letter-spacing:.02em}
+    .settingsBtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:22px;box-shadow:0 8px 20px rgba(15,23,42,.06)}
+    .hero{background:linear-gradient(135deg,#071a1f,#064e3b);color:white;border-radius:30px;padding:28px 22px;margin-bottom:16px;box-shadow:0 18px 34px rgba(7,26,31,.18);text-align:center}
+    .hero .small{font-size:13px;color:#bbf7d0;font-weight:700;margin-bottom:8px}
+    .hero h1{font-size:34px;line-height:1.08;margin:0}
+    .dateBox{background:#fff;border:1px solid var(--line);border-radius:24px;padding:16px;margin:14px 0;box-shadow:0 8px 22px rgba(15,23,42,.06)}
+    input[type=date]{width:100%;border:1px solid var(--line);border-radius:16px;padding:13px 14px;font-size:17px;background:#fff;color:var(--ink)}
+    .mainBtn{width:100%;border:0;border-radius:24px;background:var(--green2);color:#fff;font-weight:900;font-size:22px;padding:20px 14px;margin:12px 0;box-shadow:0 14px 28px rgba(22,163,74,.22)}
+    .subBtn{width:100%;border:1px solid #dbeafe;border-radius:18px;background:#eef2ff;color:#1e3a8a;font-weight:800;font-size:15px;padding:13px 14px;margin-top:8px}
+    .result{background:var(--soft);border:1px solid #bbf7d0;border-radius:24px;padding:18px;margin-top:16px;white-space:pre-wrap;line-height:1.75;font-size:17px;font-weight:800;box-shadow:0 8px 22px rgba(15,23,42,.05)}
+    .warn{background:var(--warn);border-color:#fed7aa;color:var(--warnText)}
+    .muted{color:var(--muted);font-size:13px;line-height:1.55;text-align:center;margin-top:12px}
+    .drawerBg{position:fixed;inset:0;background:rgba(2,6,23,.35);display:none;z-index:10}
+    .drawer{position:fixed;top:0;right:-92%;width:92%;max-width:430px;height:100vh;background:#fff;z-index:11;border-radius:24px 0 0 24px;box-shadow:-18px 0 40px rgba(2,6,23,.18);padding:18px 16px 28px;transition:.25s ease;overflow:auto}
+    .drawer.open{right:0}.drawerBg.open{display:block}
+    .drawerTop{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .drawer h2{font-size:22px;margin:0}
+    .closeBtn{border:0;background:#f3f4f6;border-radius:50%;width:40px;height:40px;font-size:22px}
+    textarea{width:100%;min-height:46vh;border:1px solid var(--line);border-radius:18px;padding:13px;font-size:14px;line-height:1.55;resize:vertical;background:#fff;color:var(--ink)}
+    .saveBtn{width:100%;border:0;border-radius:18px;background:#111827;color:#fff;font-weight:900;font-size:17px;padding:15px;margin-top:10px}
+    .clearBtn{width:100%;border:1px solid #fecaca;border-radius:18px;background:#fee2e2;color:#991b1b;font-weight:800;font-size:15px;padding:13px;margin-top:8px}
+    .status{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.5}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top"><div class="title">今日の食堂</div><button class="settingsBtn" onclick="openDrawer()">⚙️</button></div>
+    <section class="hero"><div class="small">SHIDAX MENU</div><h1>今日の献立</h1></section>
+    <section class="dateBox"><input id="date" type="date"><button class="subBtn" onclick="setToday(); showMenu();">今日に戻す</button></section>
+    <button class="mainBtn" onclick="showMenu()">今日のメニューを見る</button>
+    <div id="result" class="result warn">右上の⚙️設定から、メニュー一覧を貼り付けて保存してください。</div>
+    <div class="muted">設定は右上に隠しています。普段はボタンだけで使えます。</div>
+  </div>
+
+  <div id="drawerBg" class="drawerBg" onclick="closeDrawer()"></div>
+  <aside id="drawer" class="drawer">
+    <div class="drawerTop"><h2>設定</h2><button class="closeBtn" onclick="closeDrawer()">×</button></div>
+    <p class="status">ここに日付つきメニューをまとめて貼り付けて保存してください。</p>
+    <textarea id="menuText" placeholder="例：
+【5/11】
+主菜A：ごろごろチキン＆野菜黒酢あんかけ
+主菜B：茄子のバンバンジー"></textarea>
+    <button class="saveBtn" onclick="saveMenu()">保存する</button>
+    <button class="clearBtn" onclick="clearMenu()">保存データを削除</button>
+    <div id="saveStatus" class="status"></div>
+  </aside>
+
+<script>
+const KEY='shidax_paste_menu_simple_v1';
+const dateInput=document.getElementById('date');
+const result=document.getElementById('result');
+const menuText=document.getElementById('menuText');
+const saveStatus=document.getElementById('saveStatus');
+
+function pad(n){return String(n).padStart(2,'0')}
+function setToday(){const d=new Date();dateInput.value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function getDateLabels(){
+  const d=new Date(dateInput.value+'T00:00:00');
+  const m=d.getMonth()+1, day=d.getDate();
+  return [`【${m}/${day}】`,`[${m}/${day}]`,`${m}/${day}`,`${pad(m)}/${pad(day)}`,`${m}月${day}日`,`${pad(m)}月${pad(day)}日`];
+}
+function normalize(s){return(s||'').replace(/\r/g,'\n').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim()}
+function loadMenu(){const t=localStorage.getItem(KEY)||'';menuText.value=t;return t}
+function saveMenu(){const t=normalize(menuText.value);localStorage.setItem(KEY,t);saveStatus.textContent='保存しました。設定を閉じてボタンを押してください。';showMenu()}
+function clearMenu(){if(!confirm('保存したメニューを削除しますか？'))return;localStorage.removeItem(KEY);menuText.value='';saveStatus.textContent='削除しました。';result.className='result warn';result.textContent='右上の⚙️設定から、メニュー一覧を貼り付けて保存してください。'}
+function findMenuForDate(text){
+  const labels=getDateLabels();
+  const lines=normalize(text).split('\n');
+  let start=-1;
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i].trim();
+    if(labels.some(label=>line.includes(label))){start=i;break}
+  }
+  if(start===-1)return '';
+  let end=lines.length;
+  for(let i=start+1;i<lines.length;i++){
+    const line=lines[i].trim();
+    if(/^【\d{1,2}\/\d{1,2}】/.test(line)||/^\[\d{1,2}\/\d{1,2}\]/.test(line)){end=i;break}
+  }
+  return lines.slice(start,end).join('\n').trim();
+}
+function showMenu(){
+  const text=loadMenu();
+  if(!text){result.className='result warn';result.textContent='右上の⚙️設定から、メニュー一覧を貼り付けて保存してください。';return}
+  const found=findMenuForDate(text);
+  if(found){result.className='result';result.textContent=found}
+  else{const d=new Date(dateInput.value+'T00:00:00');result.className='result warn';result.textContent=`${d.getMonth()+1}/${d.getDate()} のメニューが見つかりませんでした。\n\n設定の貼り付け内容にこの日付があるか確認してください。`}
+}
+function openDrawer(){document.getElementById('drawerBg').classList.add('open');document.getElementById('drawer').classList.add('open');loadMenu()}
+function closeDrawer(){document.getElementById('drawerBg').classList.remove('open');document.getElementById('drawer').classList.remove('open')}
+setToday();loadMenu();showMenu();
+</script>
+</body>
+</html>
